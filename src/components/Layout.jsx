@@ -3,7 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 function Layout({ agent, onDeconnexion }) {
   return (
     <div className="application">
-      <aside className="barre">
+      <div className="barre">
         <header className="entete">
           <h1>Novaria Signal</h1>
           <p>Tableau de bord des services municipaux</p>
@@ -20,7 +20,7 @@ function Layout({ agent, onDeconnexion }) {
             </button>
           </span>
         </nav>
-      </aside>
+      </div>
       <main className="contenu">
         <Outlet />
       </main>
