@@ -1,0 +1,21 @@
+import { createSelector } from '@reduxjs/toolkit'
+
+export const selectSignalements = (state) => state.signalements.items
+export const selectStatutSignalements = (state) => state.signalements.statut
+export const selectErreurSignalements = (state) => state.signalements.erreur
+export const selectAgent = (state) => state.auth.agent
+export const selectConnecte = (state) => state.auth.agent !== ''
+
+export const selectSignalementParId = (state, id) =>
+  selectSignalements(state).find((s) => s.id === id)
+
+export const selectStatistiques = createSelector(
+  [selectSignalements],
+  (signalements) => ({
+    total: signalements.length,
+    nouveaux: signalements.filter((s) => s.statut === 'Nouveau').length,
+    enCours: signalements.filter((s) => s.statut === 'En cours').length,
+    resolus: signalements.filter((s) => s.statut === 'Résolu').length,
+    urgents: signalements.filter((s) => s.urgent).length,
+  }),
+)

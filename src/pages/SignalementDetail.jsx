@@ -1,10 +1,16 @@
 import { Link, useParams } from 'react-router'
 import BadgeStatut from '../components/BadgeStatut.jsx'
-import { signalements } from '../data/signalements.js'
+import { useSelector } from 'react-redux'
+import { selectSignalementParId, selectStatutSignalements } from '../store/selectors.js'
 
 function SignalementDetail() {
   const { id } = useParams()
-  const signalement = signalements.find((s) => s.id === id)
+  const statut = useSelector(selectStatutSignalements)
+  const signalement = useSelector((state) => selectSignalementParId(state, id))
+
+  if (statut !== 'succes') {
+    return <p className="chargement" role="status">Chargement…</p>
+  }
 
   if (!signalement) {
     return (

@@ -1,10 +1,34 @@
 import { useState } from 'react'
 import FiltreStatut from '../components/FiltreStatut.jsx'
 import SignalementCard from '../components/SignalementCard.jsx'
-import { signalements } from '../data/signalements.js'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  selectSignalements,
+  selectStatutSignalements,
+  selectErreurSignalements,
+} from '../store/selectors.js'
+import { chargerSignalements } from '../store/signalementsSlice.js'
 
 function Signalements() {
+  const signalements = useSelector(selectSignalements)
+  const dispatch = useDispatch()
+  const statut = useSelector(selectStatutSignalements)
+  const erreur = useSelector(selectErreurSignalements)
   const [statutChoisi, setStatutChoisi] = useState('Tous')
+
+  if (statut === 'chargement') {
+  return <p className="chargement" role="status">Chargement des signalements…</p>
+  }
+  if (statut === 'erreur') {
+    return (
+      <div className="erreur" role="alert">
+        <p>Impossible de charger les signalements : {erreur}</p>
+        <button type="button" onClick={() => dispatch(chargerSignalements())}>
+          Réessayer
+        </button>
+      </div>
+    )
+  }
 
   const signalementsAffiches =
     statutChoisi === 'Tous'
@@ -13,11 +37,6 @@ function Signalements() {
 
   return (
     <>
-      <header className="entete-page">
-        <p className="sur-titre">Suivi municipal</p>
-        <h1>Signalements</h1>
-        <p>Consultez et filtrez les incidents déclarés dans votre commune.</p>
-      </header>
       <FiltreStatut statutChoisi={statutChoisi} onChoisir={setStatutChoisi} />
       <p className="resume" role="status">
         {signalementsAffiches.length} signalement(s) affiché(s)
