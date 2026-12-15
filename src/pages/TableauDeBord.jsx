@@ -9,11 +9,6 @@ function TableauDeBord() {
 
   return (
     <>
-      <header className="entete-page">
-        <p className="sur-titre">Vue d’ensemble</p>
-        <h1>Tableau de bord</h1>
-        <p>Les indicateurs clés des signalements de votre commune.</p>
-      </header>
       <div className="stats">
         <StatCard libelle="Signalements" valeur={signalements.length} />
         <StatCard libelle="Nouveaux" valeur={nbNouveaux} />
@@ -21,9 +16,7 @@ function TableauDeBord() {
         <StatCard libelle="Urgents" valeur={nbUrgents} />
       </div>
       <p>
-        <Link className="lien-principal" to="/signalements">
-          Voir tous les signalements <span aria-hidden="true">→</span>
-        </Link>
+        <Link to="/signalements">Voir tous les signalements</Link>
       </p>
     </>
   )
