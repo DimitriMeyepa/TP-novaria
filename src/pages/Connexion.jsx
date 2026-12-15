@@ -27,7 +27,6 @@ function Connexion({ onConnexion }) {
             type="text"
             value={nomSaisi}
             onChange={(event) => setNomSaisi(event.target.value)}
-            placeholder="Ex. Camille Martin"
             autoComplete="name"
             required
           />
