@@ -4,7 +4,10 @@ export const selectSignalements = (state) => state.signalements.items
 export const selectStatutSignalements = (state) => state.signalements.statut
 export const selectErreurSignalements = (state) => state.signalements.erreur
 export const selectAgent = (state) => state.auth.agent
-export const selectConnecte = (state) => state.auth.agent !== ''
+export const selectConnecte = (state) => state.auth.token !== null
+export const selectToken = (state) => state.auth.token
+export const selectStatutConnexion = (state) => state.auth.statut
+export const selectErreurConnexion = (state) => state.auth.erreur
 
 export const selectSignalementParId = (state, id) =>
   selectSignalements(state).find((s) => s.id === id)
