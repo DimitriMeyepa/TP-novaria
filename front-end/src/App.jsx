@@ -6,6 +6,7 @@ import TableauDeBord from './pages/TableauDeBord.jsx'
 import Signalements from './pages/Signalements.jsx'
 import SignalementDetail from './pages/SignalementDetail.jsx'
 import NouveauSignalement from './pages/NouveauSignalement.jsx'
+import Statistiques from './pages/Statistiques.jsx'
 import NonTrouvee from './pages/NonTrouvee.jsx'
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
           <Route path="signalements" element={<Signalements />} />
           <Route path="signalements/nouveau" element={<NouveauSignalement />} />
           <Route path="signalements/:id" element={<SignalementDetail />} />
+          <Route path="statistiques" element={<Statistiques />} />
         </Route>
       </Route>
       <Route path="*" element={<NonTrouvee />} />

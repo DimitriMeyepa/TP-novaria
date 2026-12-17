@@ -28,6 +28,7 @@ function Layout() {
             Signalements
           </NavLink>
           <NavLink to="/signalements/nouveau">Nouveau signalement</NavLink>
+          <NavLink to="/statistiques">Statistiques</NavLink>
           <span className="menu-droite">
             <span>Agent : {agent}</span>
             <button type="button" className="secondaire" onClick={seDeconnecter}>
