@@ -11,4 +11,4 @@ export const store = configureStore({
   preloadedState: chargerSession(),
 })
 
-store.subscribe(() => sauvegarderSession(store.getState()))
+store.subscribe(() => sauvegarderSession(store.getState().auth))
