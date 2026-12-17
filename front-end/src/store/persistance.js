@@ -1,29 +1,27 @@
-const CLE = 'novaria-signal'
+const CLE = 'novaria-session'
 
-export function chargerEtat() {
+export function chargerSession() {
   try {
-    const texte = localStorage.getItem(CLE)
+    const texte = sessionStorage.getItem(CLE)
     if (texte === null) {
       return undefined
     }
-    const sauvegarde = JSON.parse(texte)
-    return {
-      auth: sauvegarde.auth,
-      signalements: { items: sauvegarde.items, statut: 'succes', erreur: null },
-    }
+    const session = JSON.parse(texte)
+    return { auth: { ...session, statut: 'succes', erreur: null } }
   } catch {
     return undefined
   }
 }
 
-export function sauvegarderEtat(state) {
-  if (state.signalements.statut !== 'succes') {
-    return
-  }
+export function sauvegarderSession(auth) {
   try {
-    const sauvegarde = { auth: state.auth, items: state.signalements.items }
-    localStorage.setItem(CLE, JSON.stringify(sauvegarde))
+    if (auth.token === null) {
+      sessionStorage.removeItem(CLE)
+    } else {
+      const session = { agent: auth.agent, token: auth.token }
+      sessionStorage.setItem(CLE, JSON.stringify(session))
+    }
   } catch {
-    // stockage plein ou interdit : on continue sans sauvegarder
+    // stockage indisponible : on continue sans sauvegarder
   }
 }
