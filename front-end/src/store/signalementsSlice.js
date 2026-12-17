@@ -2,8 +2,23 @@ import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit'
 import * as service from '../services/signalementsService.js'
 import { deconnecter } from './authSlice.js'
 
-export const chargerSignalements = createAsyncThunk('signalements/charger', () =>
-  service.recupererSignalements(),
+const DUREE_CACHE = 60 * 1000 // 60 secondes
+
+export const chargerSignalements = createAsyncThunk(
+  'signalements/charger',
+  () => service.recupererSignalements(),
+  {
+    condition: (options, { getState }) => {
+      const { statut, chargeeA } = getState().signalements
+      if (statut === 'chargement') {
+        return false // une requête est déjà en cours
+      }
+      const recent = chargeeA !== null && Date.now() - chargeeA < DUREE_CACHE
+      if (recent && !options?.forcer) {
+        return false // données récentes : on les réutilise
+      }
+    },
+  },
 )
 
 export const changerStatut = createAsyncThunk('signalements/changerStatut', ({ id, statut }) =>
@@ -14,7 +29,7 @@ export const creerSignalement = createAsyncThunk('signalements/creer', (signalem
   service.creerSignalement(signalement),
 )
 
-const etatInitial = { items: [], statut: 'idle', erreur: null, erreurAction: null }
+const etatInitial = { items: [], statut: 'idle', erreur: null, erreurAction: null, chargeeA: null }
 
 const signalementsSlice = createSlice({
   name: 'signalements',
@@ -28,6 +43,7 @@ const signalementsSlice = createSlice({
       .addCase(chargerSignalements.fulfilled, (state, action) => {
         state.statut = 'succes'
         state.items = action.payload
+        state.chargeeA = Date.now()
       })
       .addCase(chargerSignalements.rejected, (state, action) => {
         state.statut = 'erreur'

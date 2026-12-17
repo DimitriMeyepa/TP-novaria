@@ -1,4 +1,4 @@
-import { Profiler, useState } from 'react'
+import { Profiler, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { chargerSignalements } from '../store/signalementsSlice.js'
 import {
@@ -19,6 +19,18 @@ function Signalements() {
   const erreurAction = useSelector(selectErreurAction)
   const [statutChoisi, setStatutChoisi] = useState('Tous')
   const [recherche, setRecherche] = useState('')
+  const [nombreVisible, setNombreVisible] = useState(50)
+
+  useEffect(() => {
+    dispatch(chargerSignalements())
+  }, [dispatch])
+
+  const signalementsFiltres = useMemo(() => {
+    const texte = recherche.toLowerCase()
+    return signalements
+      .filter((s) => statutChoisi === 'Tous' || s.statut === statutChoisi)
+      .filter((s) => s.titre.toLowerCase().includes(texte))
+  }, [signalements, statutChoisi, recherche])
 
   if (statut === 'chargement') {
     return <p className="chargement" role="status">Chargement des signalements…</p>
@@ -35,14 +47,19 @@ function Signalements() {
     )
   }
 
-  const signalementsAffiches = signalements
-    .filter((s) => statutChoisi === 'Tous' || s.statut === statutChoisi)
-    .filter((s) => s.titre.toLowerCase().includes(recherche.toLowerCase()))
+  const signalementsAffiches = signalementsFiltres.slice(0, nombreVisible)
 
   return (
     <>
       {erreurAction && <p className="erreur" role="alert">{erreurAction}</p>}
       <div className="outils">
+        <button
+          type="button"
+          className="secondaire"
+          onClick={() => dispatch(chargerSignalements({ forcer: true }))}
+        >
+          Actualiser
+        </button>
         <input
           type="text"
           placeholder="Rechercher un signalement…"
@@ -53,7 +70,7 @@ function Signalements() {
       </div>
       <FiltreStatut statutChoisi={statutChoisi} onChoisir={setStatutChoisi} />
       <p className="resume" role="status">
-        {signalementsAffiches.length} signalement(s) affiché(s)
+        {signalementsAffiches.length} signalement(s) affiché(s) sur {signalementsFiltres.length}
       </p>
       <Profiler id="liste" onRender={mesurer}>
         <div className="liste">
@@ -62,6 +79,13 @@ function Signalements() {
           ))}
         </div>
       </Profiler>
+      {signalementsFiltres.length > nombreVisible && (
+        <p>
+          <button type="button" onClick={() => setNombreVisible(nombreVisible + 50)}>
+            Afficher 50 signalements de plus
+          </button>
+        </p>
+      )}
     </>
   )
 }
