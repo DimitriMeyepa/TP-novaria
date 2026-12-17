@@ -19,6 +19,25 @@ function repondre(res, statut, corps) {
   });
   res.end(corps === undefined ? "" : JSON.stringify(corps));
 }
+// Réponse GET avec ETag : 304 si le client possède déjà la bonne version
+function repondreAvecCache(req, res, corps) {
+  const texte = JSON.stringify(corps);
+  const empreinte = crypto.createHash("sha1").update(texte).digest("hex");
+  const etag = '"' + empreinte.slice(0, 16) + '"';
+  const entetes = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": ORIGINE,
+    ETag: etag,
+    "Cache-Control": "no-cache",
+  };
+  if (req.headers["if-none-match"] === etag) {
+    console.log(" -> 304 (inchangé)");
+    res.writeHead(304, entetes);
+    return res.end();
+  }
+  res.writeHead(200, entetes);
+  res.end(texte);
+}
 function lireCorps(req) {
   return new Promise((resolve) => {
     let texte = "";
@@ -61,10 +80,10 @@ const serveur = http.createServer(async (req, res) => {
   }
   const id = morceaux[2];
   const ligne = lignes.find((l) => l.id === id);
-  if (req.method === "GET" && !id) return repondre(res, 200, lignes);
+  if (req.method === "GET" && !id) return repondreAvecCache(req, res, lignes);
   if (req.method === "GET") {
     if (!ligne) return repondre(res, 404, { message: "Introuvable" });
-    return repondre(res, 200, ligne);
+    return repondreAvecCache(req, res, ligne);
   }
   if (req.method === "POST") {
     const corps = await lireCorps(req);
