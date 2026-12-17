@@ -4,12 +4,23 @@ import { BrowserRouter } from 'react-router'
 import { Provider } from 'react-redux'
 import { store } from './store/store.js'
 import { chargerSignalements } from './store/signalementsSlice.js'
+
+import { deconnecter } from './store/authSlice.js'
+import { selectToken, selectConnecte } from './store/selectors.js'
+import { configurerApi } from './services/api.js'
+
 import './css/index.css'
 import App from './App.jsx'
 
-if (store.getState().signalements.statut === 'idle') {
+configurerApi({
+  token: () => selectToken(store.getState()),
+  nonAuthentifie: () => store.dispatch(deconnecter()),
+})
+
+if (selectConnecte(store.getState())) {
   store.dispatch(chargerSignalements())
 }
+
 createRoot(document.getElementById('root')).render(
 <StrictMode>
   <Provider store={store}>
