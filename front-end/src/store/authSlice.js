@@ -3,13 +3,14 @@ import { connexion } from "../services/authService.js";
 
 export const seConnecter = createAsyncThunk(
   "auth/seConnecter",
+  // seConnecter : renvoyez simplement la réponse du serveur
   async ({ nom, motDePasse }) => {
     const agent = await connexion(nom, motDePasse);
     return agent;
   },
 );
 
-const etatInitial = { agent: "", statut: "idle", erreur: null };
+const etatInitial = { agent: "", token: null, statut: "idle", erreur: null };
 
 const authSlice = createSlice({
   name: "auth",
@@ -21,15 +22,18 @@ const authSlice = createSlice({
   },
   extraReducers(builder) {
     builder
+      // pending
       .addCase(seConnecter.pending, (state) => {
         state.statut = "chargement";
         state.erreur = null;
       })
+      // fulfilled
       .addCase(seConnecter.fulfilled, (state, action) => {
         state.statut = "succes";
-        state.nom = action.payload.nom;
+        state.agent = action.payload.nom;
         state.token = action.payload.token;
       })
+      // rejected
       .addCase(seConnecter.rejected, (state, action) => {
         state.statut = "erreur";
         state.erreur = action.error.message;
