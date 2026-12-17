@@ -1,18 +1,24 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useDispatch } from 'react-redux'
-import { connecter } from '../store/authSlice.js'
+import { useDispatch, useSelector } from 'react-redux'
+import { seConnecter } from '../store/authSlice.js'
+import { chargerSignalements } from '../store/signalementsSlice.js'
+import { selectStatutConnexion, selectErreurConnexion } from '../store/selectors.js'
 
 function Connexion() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const statut = useSelector(selectStatutConnexion)
+  const erreur = useSelector(selectErreurConnexion)
   const [nomSaisi, setNomSaisi] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
 
-  function valider(event) {
+  async function valider(event) {
     event.preventDefault()
-    if (nomSaisi.trim() !== '' && motDePasse !== '') {
-      dispatch(connecter(nomSaisi.trim()))
+    const identifiants = { nom: nomSaisi.trim(), motDePasse }
+    const resultat = await dispatch(seConnecter(identifiants))
+    if (seConnecter.fulfilled.match(resultat)) {
+      dispatch(chargerSignalements())
       navigate('/')
     }
   }
@@ -45,7 +51,10 @@ function Connexion() {
             autoComplete="current-password"
             required
           />
-          <button type="submit">Se connecter</button>
+          {erreur && <p className="erreur" role="alert">{erreur}</p>}
+          <button type="submit" disabled={statut === 'chargement'}>
+            Se connecter
+          </button>
         </form>
       </main>
     </div>
