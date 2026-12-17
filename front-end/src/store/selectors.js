@@ -3,6 +3,7 @@ import { createSelector } from '@reduxjs/toolkit'
 export const selectSignalements = (state) => state.signalements.items
 export const selectStatutSignalements = (state) => state.signalements.statut
 export const selectErreurSignalements = (state) => state.signalements.erreur
+export const selectErreurAction = (state) => state.signalements.erreurAction
 export const selectAgent = (state) => state.auth.agent
 export const selectConnecte = (state) => state.auth.token !== null
 export const selectToken = (state) => state.auth.token

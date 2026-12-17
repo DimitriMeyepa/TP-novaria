@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { creerSignalement } from '../store/signalementsSlice.js'
-import { selectSignalements } from '../store/selectors.js'
+import { selectSignalements, selectErreurAction } from '../store/selectors.js'
 
 function NouveauSignalement() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const signalements = useSelector(selectSignalements)
+  const erreurAction = useSelector(selectErreurAction)
 
   const quartiers = useMemo(
     () => [...new Set(signalements.map((s) => s.quartier))],
@@ -80,6 +81,7 @@ function NouveauSignalement() {
         <button type="submit">Créer</button>
       </form>
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      {erreurAction && <p className="erreur" role="alert">{erreurAction}</p>}
     </section>
   )
 }

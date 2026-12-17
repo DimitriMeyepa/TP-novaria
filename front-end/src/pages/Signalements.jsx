@@ -6,6 +6,7 @@ import {
   selectSignalements,
   selectStatutSignalements,
   selectErreurSignalements,
+  selectErreurAction,
 } from '../store/selectors.js'
 import { chargerSignalements } from '../store/signalementsSlice.js'
 
@@ -14,6 +15,7 @@ function Signalements() {
   const dispatch = useDispatch()
   const statut = useSelector(selectStatutSignalements)
   const erreur = useSelector(selectErreurSignalements)
+  const erreurAction = useSelector(selectErreurAction)
   const [statutChoisi, setStatutChoisi] = useState('Tous')
 
   if (statut === 'chargement') {
@@ -37,6 +39,7 @@ function Signalements() {
 
   return (
     <>
+      {erreurAction && <p className="erreur" role="alert">{erreurAction}</p>}
       <FiltreStatut statutChoisi={statutChoisi} onChoisir={setStatutChoisi} />
       <p className="resume" role="status">
         {signalementsAffiches.length} signalement(s) affiché(s)

@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit'
 import * as service from '../services/signalementsService.js'
 import { deconnecter } from './authSlice.js'
 
@@ -14,7 +14,7 @@ export const creerSignalement = createAsyncThunk('signalements/creer', (signalem
   service.creerSignalement(signalement),
 )
 
-const etatInitial = { items: [], statut: 'idle', erreur: null }
+const etatInitial = { items: [], statut: 'idle', erreur: null, erreurAction: null }
 
 const signalementsSlice = createSlice({
   name: 'signalements',
@@ -41,6 +41,12 @@ const signalementsSlice = createSlice({
         state.items.unshift(action.payload)
       })
       .addCase(deconnecter, () => etatInitial)
+      .addMatcher(isAnyOf(changerStatut.pending, creerSignalement.pending), (state) => {
+        state.erreurAction = null
+      })
+      .addMatcher(isAnyOf(changerStatut.rejected, creerSignalement.rejected), (state, action) => {
+        state.erreurAction = action.error.message
+      })
   },
 })
 
