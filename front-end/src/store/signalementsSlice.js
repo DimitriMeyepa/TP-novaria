@@ -1,50 +1,24 @@
-import { createSlice, createAsyncThunk, nanoid } from '@reduxjs/toolkit'
-import { recupererSignalements } from '../api/fakeApi.js'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import * as service from '../services/signalementsService.js'
+import { deconnecter } from './authSlice.js'
 
-export const chargerSignalements = createAsyncThunk(
-  'signalements/charger',
-  async () => {
-    return await recupererSignalements()
-  },
+export const chargerSignalements = createAsyncThunk('signalements/charger', () =>
+  service.recupererSignalements(),
 )
+
+export const changerStatut = createAsyncThunk('signalements/changerStatut', ({ id, statut }) =>
+  service.modifierStatus(id, statut),
+)
+
+export const creerSignalement = createAsyncThunk('signalements/creer', (signalement) =>
+  service.creerSignalement(signalement),
+)
+
+const etatInitial = { items: [], statut: 'idle', erreur: null }
 
 const signalementsSlice = createSlice({
   name: 'signalements',
-  initialState: { items: [], statut: 'idle', erreur: null },
-  reducers: {
-    prendreEnCharge(state, action) {
-      const s = state.items.find((s) => s.id === action.payload)
-      if (s && s.statut === 'Nouveau') {
-        s.statut = 'En cours'
-      }
-    },
-    resoudre(state, action) {
-      const s = state.items.find((s) => s.id === action.payload)
-      if (s && s.statut === 'En cours') {
-        s.statut = 'Résolu'
-      }
-    },
-    ajouter: {
-      reducer(state, action) {
-        state.items.unshift(action.payload)
-      },
-      prepare(titre, quartier, urgent) {
-        return {
-          payload: {
-            id: 'SIG-' + nanoid(5),
-            titre,
-            quartier,
-            urgent,
-            categorie: 'Voirie',
-            statut: 'Nouveau',
-            anciennete: 0,
-            photo: false,
-            description: 'Signalement créé depuis le tableau de bord.',
-          },
-        }
-      },
-    },
-  },
+  initialState: etatInitial,
   extraReducers(builder) {
     builder
       .addCase(chargerSignalements.pending, (state) => {
@@ -59,8 +33,15 @@ const signalementsSlice = createSlice({
         state.statut = 'erreur'
         state.erreur = action.error.message
       })
+      .addCase(changerStatut.fulfilled, (state, action) => {
+        const i = state.items.findIndex((s) => s.id === action.payload.id)
+        state.items[i] = action.payload
+      })
+      .addCase(creerSignalement.fulfilled, (state, action) => {
+        state.items.unshift(action.payload)
+      })
+      .addCase(deconnecter, () => etatInitial)
   },
 })
 
-export const { prendreEnCharge, resoudre, ajouter } = signalementsSlice.actions
 export default signalementsSlice.reducer

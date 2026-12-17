@@ -33,7 +33,7 @@ function SignalementDetail() {
         {signalement.urgent && <span className="badge badge-urgent">Urgent</span>}
       </p>
       <p className="description">{signalement.description}</p>
-      <p>Signalé il y a {signalement.anciennete} jour(s).</p>
+      <p>Signalé le {signalement.signaleLe}.</p>
       <p>Photo jointe : {signalement.photo ? 'oui' : 'non'}</p>
       <Link to="/signalements">← Retour à la liste</Link>
     </article>

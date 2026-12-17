@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
-import { ajouter } from '../store/signalementsSlice.js'
+import { creerSignalement } from '../store/signalementsSlice.js'
 import { selectSignalements } from '../store/selectors.js'
 
 function NouveauSignalement() {
@@ -19,14 +19,26 @@ function NouveauSignalement() {
   const [urgent, setUrgent] = useState(false)
   const [erreur, setErreur] = useState('')
 
-  function valider(event) {
+  async function valider(event) {
     event.preventDefault()
     if (titre.trim() === '') {
       setErreur('Le titre est obligatoire.')
       return
     }
-    dispatch(ajouter(titre.trim(), quartier || quartiers[0], urgent))
-    navigate('/signalements')
+    const resultat = await dispatch(
+      creerSignalement({
+        titre: titre.trim(),
+        quartier: quartier || quartiers[0],
+        urgent,
+        categorie: 'Voirie',
+        statut: 'Nouveau',
+        photo: false,
+        description: 'Signalement créé depuis le tableau de bord.',
+      }),
+    )
+    if (creerSignalement.fulfilled.match(resultat)) {
+      navigate('/signalements')
+    }
   }
 
   return (
